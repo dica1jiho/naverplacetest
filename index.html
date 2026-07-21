@@ -1,0 +1,55 @@
+# 프로젝트: 네이버 스마트플레이스 모니터링 대시보드
+
+## 1. 개요 (Overview)
+본 프로젝트는 등록된 매장들의 네이버 스마트플레이스(새소식/블로그, 사진) 최신화 상태를 주기적으로 수집하여 보여주는 웹 대시보드입니다.
+
+---
+
+## 2. 주요 기능 (Key Features)
+
+### A. 프론트엔드 (Frontend)
+1. **대시보드 (Dashboard)**
+   - **요약 카드**: 소식 기준(전체, 업데이트 완료, 미최신화) 및 사진 기준(평균 등록 수, 최신화 여부) 통계 표시
+   - **상태 카드 목록**: 매장별 최신화 상태(정상, 주의, 미최신화)를 시각적 태그와 함께 리스트로 출력
+   - **판단 기준 안내**: 소식 및 사진 최신화의 상태 구분 기준 표시
+
+2. **매장별 상세 조회 (Store Lookup)**
+   - 매장명 검색 기능 및 매장별 데이터 상세 모달/페이지
+
+3. **데이터 최신화 관리자 모달 (Admin Trigger)**
+   - 관리자 비밀번호 입력 후 수동 크롤링 실행 요청 API 호출
+
+### B. 백엔드 및 수집기 (Backend & Scraping)
+1. **네이버 스마트플레이스 스크래퍼 (Scraper)**
+   - 타겟 매장 목록의 Place ID / URL을 기반으로 정보 수집
+   - **수집 항목**: 최근 소식 등록일, 최근 블로그 포스트일, 등록된 사진 수, 최근 사진 등록일
+2. **API & 데이터베이스 (API & DB)**
+   - `GET /api/stores`: 대시보드 출력용 매장 데이터 제공
+   - `POST /api/refresh`: 관리자 인증 후 크롤링 작업 큐 생성/수행
+
+---
+
+## 3. 권장 기술 스택 (Tech Stack)
+
+- **Frontend**: Next.js (App Router) 또는 React + Tailwind CSS
+- **Backend / Serverless**: Next.js API Routes 또는 Node.js (Express)
+- **Scraper**: Node.js (`puppeteer` 또는 `cheerio`)
+- **Database**: Supabase (PostgreSQL) 또는 Firebase Firestore
+- **Hosting**: Vercel 또는 Netlify
+
+---
+
+## 4. 데이터베이스 구조 (Database Schema 예시)
+
+```json
+// Store Document / Table
+{
+  "id": "store_001",
+  "name": "The강남 스마트플레이스",
+  "place_id": "123456789",
+  "news_last_updated": "2026-07-20T10:00:00Z",
+  "photo_count": 45,
+  "photo_last_updated": "2026-07-15T12:00:00Z",
+  "status_news": "UPDATED", // "UPDATED" | "WARNING" | "OUTDATED"
+  "status_photo": "UPDATED"
+}
